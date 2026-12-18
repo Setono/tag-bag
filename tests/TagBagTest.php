@@ -315,23 +315,21 @@ final class TagBagTest extends TestCase
 
     private function getTagBag(?StorageInterface $storage = null, ?RendererInterface $renderer = null): TagBag
     {
-        if (null === $renderer) {
-            $renderer = new class() implements RendererInterface {
-                public function supports(TagInterface $tag): bool
-                {
-                    return true;
+        $renderer ??= new class() implements RendererInterface {
+            public function supports(TagInterface $tag): bool
+            {
+                return true;
+            }
+
+            public function render(TagInterface $tag): string
+            {
+                if ($tag instanceof ContentAwareInterface) {
+                    return $tag->getContent();
                 }
 
-                public function render(TagInterface $tag): string
-                {
-                    if ($tag instanceof ContentAwareInterface) {
-                        return $tag->getContent();
-                    }
-
-                    return 'content';
-                }
-            };
-        }
+                return 'content';
+            }
+        };
 
         $eventDispatcher = new class() implements EventDispatcherInterface {
             public function dispatch(object $event): object
